@@ -1,0 +1,60 @@
+name: Deploy
+
+# Déploiement continu à deux environnements :
+#   push sur develop -> staging
+#   push sur main    -> production
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch: # déploiement manuel depuis l'onglet Actions (de la branche choisie)
+
+# Un seul déploiement à la fois PAR environnement, jamais interrompu en cours de route.
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Firebase deploy (${{ github.ref_name == 'main' && 'production' || 'staging' }})
+    runs-on: ubuntu-latest
+    # L'environnement GitHub porte ses propres secrets/variables :
+    # FIREBASE_SERVICE_ACCOUNT et FIREBASE_PROJECT_ID ont donc le même nom
+    # mais une valeur différente en staging et en production.
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Installer et builder les Functions
+        run: |
+          if [ -f functions/package.json ]; then
+            npm ci --prefix functions
+            npm run build --prefix functions --if-present
+          fi
+
+      # On ne déploie que ce qui existe déjà dans le dépôt.
+      - name: Déterminer les cibles
+        id: targets
+        run: |
+          T=""
+          [ -f functions/package.json ] && T="$T,functions"
+          [ -f firestore.rules ]        && T="$T,firestore:rules"
+          [ -f firestore.indexes.json ] && T="$T,firestore:indexes"
+          [ -d public ]                 && T="$T,hosting"
+          T="${T#,}"
+          echo "list=$T" >> "$GITHUB_OUTPUT"
+          echo "Cibles : ${T:-aucune}"
+
+      - name: Déployer
+        if: steps.targets.outputs.list != ''
+        run: npx --yes firebase-tools@latest deploy --only "${{ steps.targets.outputs.list }}" --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive
