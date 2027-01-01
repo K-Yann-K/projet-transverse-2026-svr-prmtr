@@ -1,0 +1,11 @@
+.gradle/
+.kotlin/
+.idea/
+*.iml
+build/
+local.properties
+
+# Configuration Firebase et signatures : jamais dans le dépôt
+google-services.json
+*.jks
+*.keystore
