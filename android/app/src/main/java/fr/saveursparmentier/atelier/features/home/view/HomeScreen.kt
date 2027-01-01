@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.saveursparmentier.atelier.R
 import fr.saveursparmentier.atelier.features.auth.model.Role
+import fr.saveursparmentier.atelier.features.stock.view.StockScreen
 
 /** Accueil provisoire : prouve que la session fonctionne et permet de se déconnecter. */
 @Composable
@@ -45,5 +46,6 @@ fun HomeScreen(userLabel: String, role: Role, onSignOut: () -> Unit) {
         OutlinedButton(onClick = onSignOut) {
             Text(stringResource(R.string.action_logout))
         }
+        StockScreen(modifier = Modifier.weight(1f))
     }
 }

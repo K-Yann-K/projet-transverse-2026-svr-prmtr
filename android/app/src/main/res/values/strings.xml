@@ -27,4 +27,11 @@
     <string name="role_manager">Rôle : gérant</string>
     <string name="role_employee">Rôle : employé</string>
     <string name="no_role_message">Aucun rôle n\'est attribué à ce compte. Contactez votre administrateur.</string>
+
+    <string name="stock_error">Impossible de charger le stock.</string>
+    <string name="stock_below">Alerte : sous le seuil</string>
+    <string name="stock_silent">La balance n\'émet plus</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_litre">L</string>
+    <string name="unit_piece">pièce(s)</string>
 </resources>
